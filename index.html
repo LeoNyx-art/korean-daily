@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="my" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>한국어 Daily · ကိုရီးယားစကားပြော</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+Myanmar:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#5b6cff; --primary-2:#8a5bff; --accent:#ff7a59;
+  --bg:#f4f6fb; --card:#ffffff; --text:#171a26; --muted:#6b7280;
+  --border:#e6e9f2; --soft:#eef1ff; --ok:#16a34a; --bad:#ef4444;
+  --shadow:0 4px 18px rgba(23,26,38,.07);
+}
+[data-theme="dark"]{
+  --bg:#0e1016; --card:#171a23; --text:#e8eaf2; --muted:#98a0b3;
+  --border:#252a36; --soft:#1c2130; --shadow:0 4px 18px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Noto Sans KR','Noto Sans Myanmar',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  background:var(--bg);color:var(--text);min-height:100vh;
+  transition:background .25s,color .25s;
+}
+#app{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:48px}
+
+/* ---------- Loading ---------- */
+.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px;text-align:center}
+.loading .logo{width:92px;height:92px;border-radius:28px;background:linear-gradient(135deg,var(--primary),var(--primary-2));
+  color:#fff;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:700;
+  box-shadow:0 14px 34px rgba(91,108,255,.35);animation:pop .9s ease-in-out infinite alternate}
+@keyframes pop{from{transform:scale(.93)}to{transform:scale(1.07)}}
+.loading h1{margin:22px 0 6px;font-size:24px;letter-spacing:-.5px}
+.loading p{margin:0;color:var(--muted);font-size:14px}
+.bar{width:210px;height:8px;border-radius:99px;background:var(--border);margin-top:26px;overflow:hidden}
+.bar .fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--primary),var(--accent));transition:width .16s linear}
+.pct{margin-top:10px;font-size:12px;color:var(--muted);font-weight:600}
+
+/* ---------- Common ---------- */
+.topbar{display:flex;align-items:center;gap:10px;padding:14px 16px;position:sticky;top:0;z-index:20;
+  background:var(--bg);border-bottom:1px solid transparent}
+.topbar.scrolled{border-bottom-color:var(--border)}
+.tb-title{flex:1;font-weight:700;font-size:16px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icon-btn{width:38px;height:38px;border-radius:12px;border:1px solid var(--border);background:var(--card);
+  color:var(--text);font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}
+.icon-btn:active{transform:scale(.94)}
+h2.sec-title{font-size:15px;margin:22px 16px 10px;display:flex;justify-content:space-between;align-items:center}
+h2.sec-title span.link{font-size:12px;color:var(--primary);font-weight:600;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:var(--shadow);margin:0 16px 12px}
+.btn{border:none;border-radius:14px;padding:14px 20px;font-size:15px;font-weight:700;cursor:pointer;
+  font-family:inherit;width:100%;display:block}
+.btn.primary{background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;
+  box-shadow:0 8px 20px rgba(91,108,255,.3)}
+.btn.ghost{background:var(--soft);color:var(--primary)}
+.btn:active{transform:scale(.98)}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+
+/* ---------- Menu ---------- */
+.hero{padding:22px 16px 6px}
+.hero-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.brand{font-weight:700;font-size:15px;color:var(--primary)}
+.hero h1{margin:0 0 4px;font-size:26px;letter-spacing:-.6px}
+.hero p{margin:0;color:var(--muted);font-size:13.5px}
+.stats{display:flex;gap:10px;margin-top:18px}
+.stat{flex:1;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;text-align:center;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:19px;color:var(--primary)}
+.stat span{font-size:11.5px;color:var(--muted)}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:18px 16px 0}
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;cursor:pointer;
+  box-shadow:var(--shadow);transition:transform .15s;text-align:left}
+.q-card:active{transform:scale(.97)}
+.q-card .q-emoji{font-size:24px}
+.q-card .q-title{font-weight:700;font-size:14.5px;margin-top:8px}
+.q-card .q-sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+
+/* ---------- Lesson list ---------- */
+.lesson-item{display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:0 16px 10px;
+  background:var(--card);border:1px solid var(--border);border-radius:16px;padding:13px 14px;
+  cursor:pointer;text-align:left;box-shadow:var(--shadow);font-family:inherit;color:var(--text)}
+.lesson-item:active{transform:scale(.98)}
+.li-emoji{width:44px;height:44px;border-radius:13px;background:var(--soft);display:flex;align-items:center;
+  justify-content:center;font-size:21px;flex:0 0 auto}
+.li-body{flex:1;min-width:0}
+.li-ko{font-weight:700;font-size:15.5px}
+.li-mm{font-size:12.5px;color:var(--muted);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li-num{font-size:11px;font-weight:700;color:var(--primary);background:var(--soft);
+  padding:4px 9px;border-radius:99px;flex:0 0 auto}
+.li-num.done{background:rgba(22,163,74,.12);color:var(--ok)}
+
+/* ---------- Lesson page ---------- */
+.lesson-hero{padding:16px 20px 18px;text-align:center}
+.lh-ko{font-size:30px;font-weight:700;letter-spacing:-.5px}
+.lh-rom{font-size:13px;color:var(--primary);font-weight:600;margin-top:4px}
+.lh-mm{font-size:14px;color:var(--muted);margin-top:6px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 12px;position:sticky;top:0;z-index:15;
+  background:var(--bg);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;padding:9px 14px;border-radius:99px;border:1px solid var(--border);background:var(--card);
+  font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap;font-family:inherit}
+.tab.active{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 6px 16px rgba(91,108,255,.28)}
+.content{padding:0 0 20px}
+
+/* phrase card */
+.phrase-card{background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;border-radius:20px;
+  padding:20px;margin:0 16px 14px;box-shadow:0 12px 28px rgba(91,108,255,.28);position:relative}
+.phrase-card .pc-ko{font-size:24px;font-weight:700}
+.phrase-card .pc-rom{font-size:12.5px;opacity:.85;margin-top:4px}
+.phrase-card .pc-mm{font-size:14px;margin-top:10px;opacity:.95}
+.phrase-card .pc-lit{font-size:12px;opacity:.8;margin-top:6px}
+.speak{position:absolute;right:16px;top:16px;width:38px;height:38px;border-radius:50%;border:none;
+  background:rgba(255,255,255,.22);color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.speak:active{transform:scale(.9)}
+
+.breakdown{display:flex;flex-direction:column;gap:8px}
+.bd-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--soft);border-radius:12px}
+.bd-ko{font-weight:700;font-size:15px;flex:0 0 auto}
+.bd-rom{font-size:11.5px;color:var(--primary);font-weight:600;flex:0 0 auto}
+.bd-mm{font-size:12.5px;color:var(--muted);margin-left:auto;text-align:right}
+
+.form-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--border)}
+.form-item:last-child{border-bottom:none}
+.form-item .fi-ko{font-weight:700;font-size:14.5px}
+.form-item .fi-rom{font-size:11.5px;color:var(--muted)}
+.form-item .fi-mm{font-size:12px;color:var(--muted);margin-left:auto;text-align:right;max-width:45%}
+.tag{font-size:10px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--soft);color:var(--primary);flex:0 0 auto}
+
+/* grammar */
+.g-item{margin-bottom:12px}
+.g-title{font-weight:700;font-size:14.5px;margin-bottom:6px;display:flex;gap:8px;align-items:flex-start}
+.g-title .dot{width:7px;height:7px;border-radius:50%;background:var(--primary);margin-top:7px;flex:0 0 auto}
+.g-body{font-size:13.5px;line-height:1.85;color:var(--muted)}
+.g-body b{color:var(--text)}
+
+/* examples */
+.ex-item{padding:13px 0;border-bottom:1px solid var(--border)}
+.ex-item:last-child{border-bottom:none}
+.ex-ko{font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}
+.ex-ko .sp{background:none;border:none;color:var(--primary);font-size:14px;cursor:pointer;padding:2px}
+.ex-rom{font-size:11.5px;color:var(--primary);margin-top:3px;font-weight:600}
+.ex-mm{font-size:13px;color:var(--muted);margin-top:5px}
+
+/* usage list */
+.u-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.u-list li{display:flex;gap:10px;font-size:13.5px;line-height:1.7}
+.u-list li::before{content:"✓";color:var(--primary);font-weight:700;flex:0 0 auto}
+
+/* notes */
+.n-item{padding:13px 0;border-bottom:1px solid var(--border)}
+.n-item:last-child{border-bottom:none}
+.n-title{font-weight:700;font-size:14px;margin-bottom:5px}
+.n-body{font-size:13.5px;line-height:1.8;color:var(--muted)}
+
+/* quiz */
+.quiz-intro{text-align:center;padding:26px 16px}
+.quiz-intro .qi-emoji{font-size:44px}
+.quiz-intro h3{margin:12px 0 6px;font-size:17px}
+.quiz-intro p{margin:0 0 20px;font-size:13.5px;color:var(--muted)}
+.q-progress{height:6px;border-radius:99px;background:var(--border);margin:0 16px 14px;overflow:hidden}
+.q-progress > div{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));transition:width .3s}
+.q-count{font-size:12px;color:var(--muted);font-weight:700;margin:0 16px 8px;display:flex;justify-content:space-between}
+.q-text{font-size:16px;font-weight:700;line-height:1.6;margin-bottom:16px}
+.opt{width:100%;text-align:left;padding:14px 15px;border-radius:14px;border:1.5px solid var(--border);
+  background:var(--card);font-size:14px;font-weight:600;margin-bottom:9px;cursor:pointer;font-family:inherit;
+  color:var(--text);display:flex;gap:10px;align-items:center;transition:.15s}
+.opt .lt{width:22px;height:22px;border-radius:50%;background:var(--soft);color:var(--primary);
+  display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex:0 0 auto}
+.opt.correct{border-color:var(--ok);background:rgba(22,163,74,.1);color:var(--ok)}
+.opt.correct .lt{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:rgba(239,68,68,.1);color:var(--bad)}
+.opt.wrong .lt{background:var(--bad);color:#fff}
+.opt:disabled{cursor:default;opacity:.85}
+.result{text-align:center;padding:30px 16px}
+.result .re{font-size:52px}
+.result h3{font-size:28px;margin:12px 0 6px;color:var(--primary)}
+.result p{color:var(--muted);font-size:13.5px;margin:0 0 22px}
+
+/* about */
+.about-row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);font-size:13.5px}
+.about-row:last-child{border-bottom:none}
+.about-row span:last-child{color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* =========================================================
+   📚 DATA — သင်ခန်းစာများ
+   ========================================================= */
+const LESSONS = [
+  {
+    id: 1, emoji: "👋", ko: "안녕하세요", rom: "annyeonghaseyo", mm: "မင်္ဂလာပါ", level: "초급",
+    meaning: {
+      phrase: "안녕하세요", rom: "annyeonghaseyo", mm: "မင်္ဂလာပါ / Hello",
+      literal: "တိုက်ရိုက်အဓိပ္ပာယ် — ငြိမ်းချမ်းစွာ ရှိပါစေ",
+      breakdown: [
+        { ko: "안녕", rom: "annyeong", mm: "ငြိမ်းချမ်းခြင်း / ကောင်းကျိုး" },
+        { ko: "하세요", rom: "haseyo", mm: "ပြုပါ / ရှိပါ (ယဉ်ကျေးသောပုံစံ)" }
+      ],
+      forms: [
+        { ko: "안녕", rom: "annyeong", mm: "သူငယ်ချင်း၊ ငယ်တဲ့သူနဲ့", tag: "casual" },
+        { ko: "안녕하세요", rom: "annyeonghaseyo", mm: "သာမန်ယဉ်ကျေးပုံစံ", tag: "polite" },
+        { ko: "안녕하십니까", rom: "annyeonghasimnikka", mm: "အလွန်ယဉ်ကျေးပုံစံ (တရားဝင်)", tag: "formal" }
+      ]
+    },
+    grammar: [
+      { title: "-세요 (ယဉ်ကျေးသော အဆုံးသတ်)", body: "ကြိယာရဲ့ အောက်ခြေမှာ <b>-세요</b> ကို ပေါင်းထည့်ပြီး ယဉ်ကျေးစွာ ပြောဆိုပါတယ်။ <b>하다</b> (ပြုသည်) + <b>세요</b> = <b>하세요</b>။ ဒါကြောင့် 안녕하세요 ဆိုတာ “ငြိမ်းချမ်းစွာ ရှိပါစေ” လို့ အဓိပ္ပာယ်ရပါတယ်။" },
+      { title: "안녕히 가세요 vs 안녕히 계세요", body: "<b>안녕히 가세요</b> = သွားတဲ့သူကို ပြောသည် (ငြိမ်းချမ်းစွာ သွားပါ)။ <b>안녕히 계세요</b> = နေရာမှာ ကျန်ခဲ့တဲ့သူကို ပြောသည် (ငြိမ်းချမ်းစွာ နေပါ)။ ကိုယ်က ထွက်ခွာတဲ့အခါ <b>안녕히 계세요</b> ကို ပြောရပါတယ်။" }
+    ],
+    examples: [
+      { ko: "안녕하세요, 만나서 반갑습니다.", rom: "annyeonghaseyo, mannaseo bangapseumnida.", mm: "မင်္ဂလာပါ၊ တွေ့ဆုံရတာ ဝမ်းသာပါတယ်။" },
+      { ko: "안녕하세요, 저는 미미예요.", rom: "annyeonghaseyo, jeoneun mimiyeyo.", mm: "မင်္ဂလာပါ၊ ကျွန်မက မီမီပါ။" },
+      { ko: "선생님, 안녕하세요!", rom: "seonsaengnim, annyeonghaseyo!", mm: "ဆရာမ၊ မင်္ဂလာပါ!" }
+    ],
+    usage: [
+      "တစ်နေ့တာ ဘယ်အချိန်မဆို နှုတ်ဆက်ရာမှာ သုံးနိုင်ပါတယ် — မနက်/နေ့လယ်/ည ခွဲခြားမထားပါ။",
+      "ပထမဆုံး တွေ့ဆုံတဲ့အခါ၊ ဆိုင်ထဲ ဝင်တဲ့အခါ၊ ဖုန်းပြောတဲ့အခါ သုံးပါ။",
+      "အထက်လူကြီး၊ သူစိမ်း၊ ဆရာ၊ လုပ်ဖော်ကိုင်ဖက်တွေကို အမြဲ သုံးပါ။"
+    ],
+    notes: [
+      { title: "ခေါင်းညိတ်တဲ့ အလေ့အထ", body: "ကိုရီးယားမှာ နှုတ်ဆက်တဲ့အခါ ခေါင်းကို နည်းနည်း ညိတ်ပြီး ပြောလေ့ရှိပါတယ်။ လက်ဆွဲနှုတ်ဆက်တာထက် ခေါင်းညိတ်တာက ပိုသင့်တင့်ပါတယ်။" },
+      { title: "အသက်အရွယ်", body: "ကိုရီးယားလူမျိုးတွေအတွက် အသက်က အရေးကြီးပါတယ်။ ပထမဆုံးတွေ့တဲ့အခါ အသက်မေးတာက မရိုင်းပါဘူး။" }
+    ],
+    quiz: [
+      { q: "“မင်္ဂလာပါ” ကို ကိုရီးယားလို ဘယ်လိုပြောလဲ?", o: ["안녕하세요", "감사합니다", "죄송합니다", "안녕히 가세요"], a: 0 },
+      { q: "သူငယ်ချင်းနဲ့ ရင်းရင်းနှီးနှီး နှုတ်ဆက်ချင်ရင် ဘယ်ဟာ သုံးမလဲ?", o: ["안녕하십니까", "안녕", "안녕히 계세요", "안녕히 가세요"], a: 1 },
+      { q: "သင် ထွက်ခွာမယ်ဆိုရင် ကျန်ခဲ့တဲ့သူကို ဘယ်လိုပြောမလဲ?", o: ["안녕히 가세요", "안녕히 계세요", "안녕", "고마워요"], a: 1 }
+    ]
+  },
+  {
+    id: 2, emoji: "🙏", ko: "감사합니다", rom: "gamsahamnida", mm: "ကျေးဇူးတင်ပါတယ်", level: "초급",
+    meaning: {
+      phrase: "감사합니다", rom: "gamsahamnida", mm: "ကျေးဇူးတင်ပါတယ် / Thank you",
+      literal: "감사 (ကျေးဇူး) + 합니다 (ပြုပါသည်)",
+      breakdown: [
+        { ko: "감사", rom: "gamsa", mm: "ကျေးဇူးတင်ခြင်း" },
+        { ko: "합니다", rom: "hamnida", mm: "ပြုပါသည် (တရားဝင် ယဉ်ကျေးပုံစံ)" }
+      ],
+      forms: [
+        { ko: "고마워", rom: "gomawo", mm: "ကျေးဇူးတင်တယ် (ရင်းနှီး)", tag: "casual" },
+        { ko: "고마워요", rom: "gomawoyo", mm: "ကျေးဇူးတင်ပါတယ် (သာမန်)", tag: "polite" },
+        { ko: "감사합니다", rom: "gamsahamnida", mm: "ကျေးဇူးတင်ပါတယ် (တရားဝင်)", tag: "formal" },
+        { ko: "죄송합니다", rom: "joesonghamnida", mm: "တောင်းပန်ပါတယ်", tag: "formal" },
+        { ko: "미안해요", rom: "mianhaeyo", mm: "ဆောရီးပါ / တောင်းပန်ပါတယ်", tag: "polite" }
+      ]
+    },
+    grammar: [
+      { title: "명사 + 입니다 / 입니까?", body: "နာမ်နောက်မှာ <b>입니다</b> ထည့်ရင် “...ဖြစ်ပါသည်”၊ <b>입니까?</b> ထည့်ရင် “...ဖြစ်ပါသလား?” မေးခွန်း ဖြစ်ပါတယ်။ ဥပမာ — 학생입니다 (ကျောင်းသားပါ)။" },
+      { title: "-아/어서 (ဘာကြောင့်လဲ)", body: "<b>도와주셔서 감사합니다</b> = ကူညီပေးတဲ့အတွက် ကျေးဇူးတင်ပါတယ်။ ကြိယာရဲ့ ရှေ့ပိုင်းမှာ <b>-아서/어서</b> ထည့်ပြီး အကြောင်းပြချက် ဖော်ပြနိုင်ပါတယ်။" }
+    ],
+    examples: [
+      { ko: "도와주셔서 감사합니다.", rom: "dowajusyeoseo gamsahamnida.", mm: "ကူညီပေးတဲ့အတွက် ကျေးဇူးတင်ပါတယ်။" },
+      { ko: "정말 고마워요!", rom: "jeongmal gomawoyo!", mm: "တကယ် ကျေးဇူးတင်ပါတယ်!" },
+      { ko: "죄송합니다, 늦었어요.", rom: "joesonghamnida, neujeosseoyo.", mm: "တောင်းပန်ပါတယ်၊ နောက်ကျသွားပါတယ်။" },
+      { ko: "괜찮아요.", rom: "gwaenchanayo.", mm: "ရပါတယ် / ကိစ္စမရှိပါဘူး။" }
+    ],
+    usage: [
+      "တစ်စုံတစ်ယောက်က ကူညီပေးတဲ့အခါ၊ လက်ဆောင်ပေးတဲ့အခါ။",
+      "စားသောက်ဆိုင်မှာ ဝန်ဆောင်မှုရတဲ့အခါ (서비스로 드릴게요 ဆိုရင် 감사합니다 လို့ ပြန်ပြောပါ)။",
+      "မှားယွင်းမှုတစ်ခုခု လုပ်မိတဲ့အခါ 죄송합니다 / 미안해요 ကို သုံးပါ။"
+    ],
+    notes: [
+      { title: "ကျေးဇူးတင်တာကို ထပ်ခါထပ်ခါ ပြောပါ", body: "ကိုရီးယားလူမျိုးတွေက ကျေးဇူးတင်တဲ့အခါ တစ်ခါတည်း မပြောဘဲ ထပ်ခါထပ်ခါ ပြောလေ့ရှိပါတယ်။ ဒါက ရိုးသားမှုကို ပြသပါတယ်။" },
+      { title: "감사합니다 နဲ့ 고맙습니다", body: "နှစ်မျိုးလုံး တူတူပါပဲ။ 감사합니다 က စာပေပိုင်းဆန်ပြီး 고맙습니다 က ပိုပြီး နွေးထွေးတဲ့ ခံစားချက်ကို ပေးပါတယ်။" }
+    ],
+    quiz: [
+      { q: "“ကျေးဇူးတင်ပါတယ်” ရဲ့ တရားဝင်ပုံစံက?", o: ["고마워", "감사합니다", "미안해요", "안녕"], a: 1 },
+      { q: "“တောင်းပန်ပါတယ်” ကို ဘယ်လိုပြောလဲ?", o: ["감사합니다", "괜찮아요", "죄송합니다", "반갑습니다"], a: 2 },
+      { q: "“도와주셔서 감사합니다” ရဲ့ အဓိပ္ပာယ်က?", o: ["ကူညီပေးတဲ့အတွက် ကျေးဇူးတင်ပါတယ်", "မင်္ဂလာပါ", "နောက်ကျသွားပါတယ်", "ကိစ္စမရှိပါဘူး"], a: 0 }
+    ]
+  },
+  {
+    id: 3, emoji: "🪪", ko: "이름이 뭐예요?", rom: "ireumi mwoyeyo?", mm: "နာမည်က ဘာလဲ?", level: "초급",
+    meaning: {
+      phrase: "이름이 뭐예요?", rom: "ireumi mwoyeyo?", mm: "နာမည်က ဘာလဲခင်ဗျာ? / What is your name?",
+      literal: "이름 (နာမည်) + 이 (ဘာသာရပ်) + 뭐 (ဘာ) + 예요 (ဖြစ်ပါသည်)",
+      breakdown: [
+        { ko: "이름", rom: "ireum", mm: "နာမည်" },
+        { ko: "이", rom: "i", mm: "ဘာသာရပ် ပစ္စည်း (받침 ရှိရင်)" },
+        { ko: "뭐", rom: "mwo", mm: "ဘာ / ဘယ်ဟာ" },
+        { ko: "예요", rom: "yeyo", mm: "ဖြစ်ပါသည် (ယဉ်ကျေးပုံစံ)" }
+      ],
+      forms: [
+        { ko: "이름이 뭐야?", rom: "ireumi mwoya?", mm: "နာမည်က ဘာလဲ? (ရင်းနှီး)", tag: "casual" },
+        { ko: "이름이 뭐예요?", rom: "ireumi mwoyeyo?", mm: "နာမည်က ဘာလဲ? (သာမန်)", tag: "polite" },
+        { ko: "성함이 어떻게 되세요?", rom: "seonghami eotteoke doeseyo?", mm: "နာမည်က ဘယ်လိုလဲ? (အလွန်ယဉ်ကျေး�)", tag: "formal" }
+      ]
+    },
+    grammar: [
+      { title: "이 / 가 (ဘာသာရပ် ပစ္စည်း)", body: "နာမ်ရဲ့ နောက်မှာ လိုက်ပြီး “သည်/က” ဆိုတဲ့ အဓိပ္ပာယ်ပေးပါတယ်။ နောက်ဆုံးစာလုံးမှာ အောက်ခြေ (받침) ပါရင် <b>이</b>၊ မပါရင် <b>가</b> သုံးပါ။<br>이름 → 이름<b>이</b> · 나 → 내<b>가</b> · 물 → 물<b>이</b>" },
+      { title: "-예요 / -이에요", body: "နာမ်နောက်မှာ ထည့်ပြီး “...ဖြစ်ပါသည်” လို့ ပြောပါတယ်။ အောက်ခြေ မပါရင် <b>예요</b>၊ ပါရင် <b>이에요</b>။<br>저는 미미<b>예요</b>. · 저는 학생<b>이에요</b>." }
+    ],
+    examples: [
+      { ko: "이름이 뭐예요? — 제 이름은 수진이에요.", rom: "ireumi mwoyeyo? — je ireumeun sujini-eyo.", mm: "နာမည်က ဘာလဲ? — ကျွန်မ နာမည်က ဆူဂျင်ပါ။" },
+      { ko: "저는 미미라고 해요.", rom: "jeoneun mimirago haeyo.", mm: "ကျွန်မကို မီမီလို့ ခေါ်ပါတယ်။" },
+      { ko: "만나서 반갑습니다.", rom: "mannaseo bangapseumnida.", mm: "တွေ့ဆုံရတာ ဝမ်းသာပါတယ်။" },
+      { ko: "다시 말씀해 주세요.", rom: "dasi malsseumhae juseyo.", mm: "ထပ်ပြောပေးပါ။" }
+    ],
+    usage: [
+      "မိတ်ဆက်တဲ့အခါ၊ ပထမဆုံး တွေ့ဆုံတဲ့အခါ။",
+      "ဖုန်းပြောတဲ့အခါ ကိုယ့်ကိုယ်ကို မိတ်ဆက်တဲ့အခါ။",
+      "အလုပ်အင်တာဗျူး ဒါမှမဟုတ် တရားဝင် တွေ့ဆုံမှုမှာ 성함이 어떻게 되세요? ကို သုံးပါ။"
+    ],
+    notes: [
+      { title: "နာမည် အစဉ်လိုက်", body: "ကိုရီးယားမှာ မျိုးရိုးနာမည် (성) ကို အရင်ရေးပြီး ကိုယ်ပိုင်နာမည် (이름) ကို နောက်မှ ရေးပါတယ်။ ဥပမာ — 김민수 (Kim Minsu)။" },
+      { title: "ခေါ်ပုံ", body: "သူစိမ်းတွေကို နာမည်တည့်တည့် မခေါ်ပါဘူး။ 씨 (Mr./Ms.) ကို နာမည်နောက်မှာ ထည့်ပါ — 미미 씨။" }
+    ],
+    quiz: [
+      { q: "“이름이 뭐예요?” ရဲ့ အဓိပ္ပာယ်က?", o: ["နာမည်က ဘာလဲ?", "ဘယ်မှာနေလဲ?", "အသက်ဘယ်လောက်လဲ?", "ဘယ်ကလာတာလဲ?"], a: 0 },
+      { q: "“저는 학생___” မှာ ဘာထည့်ရမလဲ?", o: ["예요", "이에요", "뭐예요", "이"], a: 1 },
+      { q: "သူစိမ်းတစ်ယောက်ကို နာမည်ခေါ်တဲ့အခါ ဘာထည့်ရမလဲ?", o: ["야", "아", "씨", "님"], a: 2 }
+    ]
+  },
+  {
+    id: 4, emoji: "🏠", ko: "어디에 살아요?", rom: "eodie sarayo?", mm: "ဘယ်မှာ နေထိုင်လဲ?", level: "초급",
+    meaning: {
+      phrase: "어디에 살아요?", rom: "eodie sarayo?", mm: "ဘယ်မှာ နေထိုင်ပါသလဲ? / Where do you live?",
+      literal: "어디 (ဘယ်) + 에 (မှာ) + 살아요 (နေထိုင်သည်)",
+      breakdown: [
+        { ko: "어디", rom: "eodi", mm: "ဘယ်မှာ / ဘယ်နေရာ" },
+        { ko: "에", rom: "e", mm: "မှာ (နေရာ ပစ္စည်း)" },
+        { ko: "살아요", rom: "sarayo", mm: "နေထိုင်ပါတယ်" }
+      ],
+      forms: [
+        { ko: "어디 살아?", rom: "eodi sara?", mm: "ဘယ်မှာနေလဲ? (ရင်းနှီး)", tag: "casual" },
+        { ko: "어디에 살아요?", rom: "eodie sarayo?", mm: "ဘယ်မှာနေလဲ? (သာမန်)", tag: "polite" },
+        { ko: "어디에 사세요?", rom: "eodie saseyo?", mm: "ဘယ်မှာနေလဲ? (ပိုယဉ်ကျေး�)", tag: "formal" }
+      ]
+    },
+    grammar: [
+      { ti
